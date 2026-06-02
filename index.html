@@ -660,7 +660,7 @@ body::after {
 // ── Supabase Init ──
 const SUPABASE_URL = 'https://ocmatbupethwhirxzuff.supabase.co';
 const SUPABASE_KEY = 'sb_publishable_cg8Twe_mC8BOvjM9QRtx1Q_2CoDM1Nb';
-const supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+var db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
 // ── State ──
 let entries = [];
@@ -671,7 +671,7 @@ let photoData = null;
 
 // ── Load / Save ──
 async function loadEntries() {
-  const { data, error } = await supabase
+  const { data, error } = await db
     .from('diary_entries')
     .select('*')
     .order('created_at', { ascending: false });
@@ -687,7 +687,7 @@ async function loadEntries() {
   }));
 }
 async function saveEntry(entry) {
-  const { error } = await supabase.from('diary_entries').insert(entry);
+  const { error } = await db.from('diary_entries').insert(entry);
   if (error) console.error(error);
 }
 
@@ -697,7 +697,7 @@ async function renderTimeline() {
   // Auto-mark unseen
   for (const e of entries) {
     if (e.author !== currentAuthor && !e.seen) {
-      await supabase.from('diary_entries').update({ seen: true }).eq('id', e.id);
+      await db.from('diary_entries').update({ seen: true }).eq('id', e.id);
       e.seen = true;
     }
   }
@@ -844,9 +844,9 @@ document.getElementById('btnSubmit').addEventListener('click', async function() 
   if (photoFile) {
     const ext = photoFile.name.split('.').pop();
     const path = Date.now() + '.' + ext;
-    const { data, error } = await supabase.storage.from('diary-photos').upload(path, photoFile);
+    const { data, error } = await db.storage.from('diary-photos').upload(path, photoFile);
     if (error) { showToast('照片上传失败: ' + error.message); return; }
-    const { data: urlData } = supabase.storage.from('diary-photos').getPublicUrl(path);
+    const { data: urlData } = db.storage.from('diary-photos').getPublicUrl(path);
     photoUrl = urlData.publicUrl;
   }
   await saveEntry({
@@ -865,9 +865,9 @@ async function deleteEntry(id) {
   if (entry && entry.photo) {
     const urlParts = entry.photo.split('/');
     const path = urlParts[urlParts.length - 1];
-    await supabase.storage.from('diary-photos').remove([path]);
+    await db.storage.from('diary-photos').remove([path]);
   }
-  await supabase.from('diary_entries').delete().eq('id', id);
+  await db.from('diary_entries').delete().eq('id', id);
   renderTimeline();
   showToast('已删除');
 }

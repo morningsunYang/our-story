@@ -1,0 +1,930 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>我们的故事</title>
+<link href="https://fonts.googleapis.com/css2?family=ZCOOL+XiaoWei&family=Noto+Serif+SC:wght@300;400;600;700&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+:root {
+  --cream: #faf3e8;
+  --paper: #fef9f0;
+  --card: #fffaf3;
+  --ink: #4a3728;
+  --ink-light: #8b7355;
+  --pink: #d48585;
+  --pink-light: #f5e0e0;
+  --pink-glow: #fcedec;
+  --blue: #7b8ea6;
+  --blue-light: #dce5ed;
+  --blue-glow: #eef3f8;
+  --gold: #c4946a;
+  --gold-light: #e8d5c0;
+  --sepia: #e8dcc8;
+  --shadow: 0 2px 16px rgba(74, 55, 40, 0.08);
+  --shadow-lg: 0 8px 40px rgba(74, 55, 40, 0.12);
+  --radius: 16px;
+  --radius-sm: 10px;
+  --font-display: 'ZCOOL XiaoWei', serif;
+  --font-body: 'Noto Serif SC', serif;
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+  font-family: var(--font-body);
+  background: var(--cream);
+  color: var(--ink);
+  min-height: 100dvh;
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Film grain overlay */
+body::after {
+  content: '';
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 9999;
+  opacity: 0.035;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  background-size: 200px 200px;
+}
+
+.app {
+  max-width: 560px;
+  margin: 0 auto;
+  padding: 24px 20px 80px;
+  position: relative;
+  z-index: 1;
+}
+
+/* ── Header ── */
+.header {
+  text-align: center;
+  padding: 32px 0 20px;
+  position: relative;
+}
+.header::after {
+  content: '';
+  display: block;
+  width: 60px;
+  height: 2px;
+  background: linear-gradient(90deg, transparent, var(--gold), transparent);
+  margin: 20px auto 0;
+  border-radius: 1px;
+}
+.header h1 {
+  font-family: var(--font-display);
+  font-size: 2rem;
+  font-weight: 400;
+  color: var(--ink);
+  letter-spacing: 0.08em;
+  margin-bottom: 6px;
+}
+.header .subtitle {
+  font-size: 0.85rem;
+  color: var(--ink-light);
+  letter-spacing: 0.06em;
+  font-weight: 300;
+}
+.header .avatar-pair {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 10px;
+  margin-top: 16px;
+}
+.header .avatar-pair .avatar {
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.3rem;
+  cursor: pointer;
+  transition: transform 0.2s, box-shadow 0.2s;
+  position: relative;
+}
+.header .avatar-pair .avatar:hover { transform: scale(1.1); }
+.header .avatar-pair .avatar.her {
+  background: var(--pink-light);
+  box-shadow: 0 0 0 3px var(--pink-glow);
+}
+.header .avatar-pair .avatar.her.active {
+  box-shadow: 0 0 0 4px var(--pink), 0 0 20px rgba(212, 133, 133, 0.35);
+}
+.header .avatar-pair .avatar.him {
+  background: var(--blue-light);
+  box-shadow: 0 0 0 3px var(--blue-glow);
+}
+.header .avatar-pair .avatar.him.active {
+  box-shadow: 0 0 0 4px var(--blue), 0 0 20px rgba(123, 142, 166, 0.35);
+}
+.header .avatar-pair .heart {
+  font-size: 1rem;
+  color: var(--pink);
+  animation: heartbeat 1.2s ease-in-out infinite;
+}
+@keyframes heartbeat {
+  0%, 100% { transform: scale(1); }
+  15% { transform: scale(1.2); }
+  30% { transform: scale(1); }
+  45% { transform: scale(1.15); }
+  60% { transform: scale(1); }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+.header .gallery-link {
+  display: inline-block;
+  margin-top: 14px;
+  font-size: 0.82rem;
+  color: var(--gold);
+  text-decoration: none;
+  letter-spacing: 0.04em;
+  cursor: pointer;
+  transition: color 0.2s;
+  border-bottom: 1px dashed var(--gold-light);
+  padding-bottom: 2px;
+}
+.header .gallery-link:hover { color: #a07040; }
+
+/* ── Input Bar ── */
+.input-zone {
+  position: sticky;
+  top: 12px;
+  z-index: 100;
+  margin-bottom: 24px;
+}
+.input-bar {
+  background: linear-gradient(135deg, rgba(255,250,243,0.92), rgba(254,249,240,0.92));
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid var(--sepia);
+  border-radius: var(--radius);
+  padding: 14px 18px;
+  box-shadow: var(--shadow-lg);
+  cursor: pointer;
+  transition: all 0.25s;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.input-bar:hover {
+  border-color: var(--gold-light);
+  box-shadow: 0 12px 48px rgba(74, 55, 40, 0.14);
+}
+.input-bar .prompt-text {
+  flex: 1;
+  color: var(--ink-light);
+  font-size: 0.92rem;
+  font-weight: 300;
+  letter-spacing: 0.03em;
+}
+.input-bar .camera-icon {
+  font-size: 1.3rem;
+  opacity: 0.5;
+}
+.input-bar .author-badge {
+  font-size: 0.75rem;
+  padding: 4px 12px;
+  border-radius: 20px;
+  font-weight: 400;
+  letter-spacing: 0.03em;
+  white-space: nowrap;
+}
+.input-bar .author-badge.her { background: var(--pink-light); color: #a06060; }
+.input-bar .author-badge.him { background: var(--blue-light); color: #5a6a7e; }
+
+/* ── Expanded Editor ── */
+.editor-overlay {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: rgba(74, 55, 40, 0.35);
+  backdrop-filter: blur(4px);
+  z-index: 200;
+  align-items: flex-end;
+  justify-content: center;
+}
+.editor-overlay.open { display: flex; }
+
+.editor {
+  background: var(--paper);
+  border-radius: 20px 20px 0 0;
+  width: 100%;
+  max-width: 560px;
+  max-height: 85dvh;
+  overflow-y: auto;
+  padding: 24px 20px 32px;
+  box-shadow: 0 -4px 40px rgba(74, 55, 40, 0.18);
+  animation: slideUp 0.3s ease-out;
+}
+@keyframes slideUp {
+  from { transform: translateY(100%); }
+  to { transform: translateY(0); }
+}
+
+.editor .editor-handle {
+  width: 36px;
+  height: 4px;
+  background: var(--sepia);
+  border-radius: 2px;
+  margin: 0 auto 20px;
+}
+.editor .photo-preview {
+  width: 100%;
+  border-radius: var(--radius-sm);
+  margin-bottom: 16px;
+  display: none;
+  position: relative;
+  overflow: hidden;
+}
+.editor .photo-preview img {
+  width: 100%;
+  display: block;
+  border-radius: var(--radius-sm);
+}
+.editor .photo-preview .remove-photo {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: rgba(0,0,0,0.5);
+  color: #fff;
+  border: none;
+  font-size: 1rem;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.editor textarea {
+  width: 100%;
+  border: none;
+  resize: none;
+  font-family: var(--font-body);
+  font-size: 0.95rem;
+  color: var(--ink);
+  background: transparent;
+  line-height: 1.7;
+  min-height: 80px;
+  outline: none;
+}
+.editor textarea::placeholder { color: #c4b8a8; font-weight: 300; }
+
+.editor .mood-picker {
+  display: flex;
+  gap: 12px;
+  margin: 12px 0;
+  flex-wrap: wrap;
+}
+.editor .mood-picker .mood {
+  font-size: 1.6rem;
+  cursor: pointer;
+  padding: 6px;
+  border-radius: 50%;
+  transition: transform 0.2s, background 0.2s;
+}
+.editor .mood-picker .mood:hover { transform: scale(1.2); }
+.editor .mood-picker .mood.selected { background: var(--gold-light); }
+
+.editor .actions {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  margin-top: 16px;
+}
+.editor .btn-photo {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  border: 1.5px dashed var(--gold-light);
+  background: transparent;
+  font-size: 1.2rem;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: border-color 0.2s, background 0.2s;
+}
+.editor .btn-photo:hover { border-color: var(--gold); background: #fdf5ec; }
+.editor .btn-submit {
+  flex: 1;
+  padding: 12px;
+  border-radius: var(--radius-sm);
+  border: none;
+  font-family: var(--font-body);
+  font-size: 0.95rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  cursor: pointer;
+  transition: all 0.2s;
+  color: #fff;
+}
+.editor .btn-submit.her { background: var(--pink); }
+.editor .btn-submit.her:hover { background: #c07575; }
+.editor .btn-submit.him { background: var(--blue); }
+.editor .btn-submit.him:hover { background: #6a7d95; }
+.editor .btn-close {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  border: none;
+  background: transparent;
+  font-size: 1.3rem;
+  color: var(--ink-light);
+  cursor: pointer;
+}
+
+/* ── Timeline ── */
+.timeline { position: relative; }
+.timeline::before {
+  content: '';
+  position: absolute;
+  left: 28px;
+  top: 0;
+  bottom: 0;
+  width: 2px;
+  background: linear-gradient(180deg, var(--gold-light), var(--sepia), var(--gold-light));
+  border-radius: 1px;
+  opacity: 0.6;
+}
+
+.timeline-empty {
+  text-align: center;
+  padding: 60px 20px;
+  color: var(--ink-light);
+  font-size: 0.9rem;
+  font-weight: 300;
+  letter-spacing: 0.04em;
+}
+.timeline-empty .empty-icon { font-size: 3rem; display: block; margin-bottom: 16px; opacity: 0.5; }
+
+/* ── Card ── */
+.card {
+  position: relative;
+  margin-bottom: 20px;
+  padding-left: 48px;
+  animation: fadeIn 0.4s ease-out;
+}
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(12px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.card .card-dot {
+  position: absolute;
+  left: 20px;
+  top: 18px;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  z-index: 2;
+  border: 3px solid var(--cream);
+}
+.card.her .card-dot { background: var(--pink); }
+.card.him .card-dot { background: var(--blue); }
+
+.card .card-inner {
+  background: var(--card);
+  border-radius: var(--radius);
+  overflow: hidden;
+  box-shadow: var(--shadow);
+  transition: box-shadow 0.2s, transform 0.2s;
+}
+.card .card-inner:hover {
+  box-shadow: var(--shadow-lg);
+  transform: translateY(-1px);
+}
+
+.card .card-photo { width: 100%; display: block; }
+.card .card-photo img {
+  width: 100%;
+  display: block;
+  object-fit: cover;
+  max-height: 360px;
+}
+
+.card .card-body { padding: 16px 18px; }
+.card .card-body .mood-display {
+  font-size: 2rem;
+  margin-bottom: 6px;
+  display: block;
+}
+.card .card-body .text {
+  font-size: 0.9rem;
+  line-height: 1.7;
+  color: var(--ink);
+  margin-bottom: 10px;
+  font-weight: 300;
+  letter-spacing: 0.02em;
+}
+.card .card-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 0.75rem;
+  color: var(--ink-light);
+  font-weight: 300;
+}
+.card .card-footer .seen {
+  color: var(--pink);
+  font-size: 0.72rem;
+  letter-spacing: 0.04em;
+}
+
+.card .card-author-tag {
+  position: absolute;
+  top: 10px;
+  right: 12px;
+  font-size: 0.65rem;
+  padding: 3px 10px;
+  border-radius: 12px;
+  letter-spacing: 0.04em;
+  z-index: 3;
+}
+.card.her .card-author-tag { background: rgba(212,133,133,0.2); color: #a06060; }
+.card.him .card-author-tag { background: rgba(123,142,166,0.2); color: #5a6a7e; }
+
+.card .card-delete {
+  position: absolute;
+  bottom: 12px;
+  right: 12px;
+  background: none;
+  border: none;
+  font-size: 0.8rem;
+  cursor: pointer;
+  opacity: 0;
+  transition: opacity 0.2s;
+  color: var(--ink-light);
+  z-index: 3;
+  padding: 4px;
+}
+.card:hover .card-delete { opacity: 0.5; }
+.card .card-delete:hover { opacity: 1; color: #c44; }
+
+/* ── Gallery Modal ── */
+.gallery-overlay {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: rgba(74, 55, 40, 0.6);
+  backdrop-filter: blur(6px);
+  z-index: 300;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+}
+.gallery-overlay.open { display: flex; }
+
+.gallery {
+  background: var(--paper);
+  border-radius: 20px;
+  width: 100%;
+  max-width: 560px;
+  max-height: 80dvh;
+  overflow-y: auto;
+  padding: 28px 20px;
+  box-shadow: var(--shadow-lg);
+  animation: fadeIn 0.3s ease-out;
+}
+.gallery h2 {
+  font-family: var(--font-display);
+  font-size: 1.4rem;
+  font-weight: 400;
+  text-align: center;
+  letter-spacing: 0.06em;
+  margin-bottom: 8px;
+}
+.gallery .gallery-count {
+  text-align: center;
+  font-size: 0.78rem;
+  color: var(--ink-light);
+  font-weight: 300;
+  margin-bottom: 20px;
+}
+.gallery .masonry {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+}
+.gallery .masonry .masonry-item {
+  border-radius: 2px;
+  overflow: hidden;
+  cursor: pointer;
+  transition: transform 0.2s;
+  background: #fef9f0;
+  padding: 5px 5px 18px;
+  box-shadow: 0 2px 10px rgba(74,55,40,0.1);
+}
+.gallery .masonry .masonry-item:hover { transform: scale(1.03) rotate(0deg) !important; }
+.gallery .masonry .masonry-item img {
+  width: 100%;
+  aspect-ratio: 1;
+  object-fit: cover;
+  display: block;
+  border-radius: 2px;
+}
+.gallery .gallery-empty {
+  text-align: center;
+  padding: 40px 20px;
+  color: var(--ink-light);
+  font-size: 0.9rem;
+  font-weight: 300;
+}
+.gallery .btn-close-gallery {
+  display: block;
+  margin: 20px auto 0;
+  padding: 10px 32px;
+  border-radius: 20px;
+  border: 1px solid var(--sepia);
+  background: transparent;
+  font-family: var(--font-body);
+  font-size: 0.85rem;
+  color: var(--ink);
+  cursor: pointer;
+  letter-spacing: 0.04em;
+}
+
+/* ── Toast ── */
+.toast {
+  position: fixed;
+  bottom: 30px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: var(--ink);
+  color: var(--cream);
+  padding: 10px 24px;
+  border-radius: 20px;
+  font-size: 0.82rem;
+  letter-spacing: 0.04em;
+  z-index: 999;
+  animation: toastIn 0.3s ease-out, toastOut 0.3s 1.8s ease-out forwards;
+  font-family: var(--font-body);
+}
+@keyframes toastIn { from { opacity: 0; transform: translateX(-50%) translateY(12px); } to { opacity: 1; transform: translateX(-50%) translateY(0); } }
+@keyframes toastOut { from { opacity: 1; } to { opacity: 0; } }
+
+/* ── Responsive ── */
+@media (max-width: 480px) {
+  .app { padding: 16px 14px 80px; }
+  .header h1 { font-size: 1.6rem; }
+  .card { padding-left: 40px; }
+  .card .card-dot { left: 14px; width: 15px; height: 15px; }
+  .timeline::before { left: 21px; }
+}
+</style>
+</head>
+<body>
+
+<div class="app">
+  <!-- Header -->
+  <header class="header">
+    <h1>我们的故事</h1>
+    <p class="subtitle">每一天，都值得被你记住</p>
+    <div class="avatar-pair">
+      <div class="avatar her active" data-author="her" title="她">🌸</div>
+      <div class="heart">♥</div>
+      <div class="avatar him" data-author="him" title="他">🍃</div>
+    </div>
+    <div class="gallery-link" id="galleryLink">📷 我们的相册</div>
+  </header>
+
+  <!-- Input Zone -->
+  <div class="input-zone">
+    <div class="input-bar" id="inputBar">
+      <span class="camera-icon">✍️</span>
+      <span class="prompt-text">今天发生了什么？</span>
+      <span class="author-badge her" id="authorBadge">她说</span>
+    </div>
+  </div>
+
+  <!-- Timeline -->
+  <div class="timeline" id="timeline"></div>
+</div>
+
+<!-- Editor Overlay -->
+<div class="editor-overlay" id="editorOverlay">
+  <div class="editor">
+    <div class="editor-handle"></div>
+    <div class="photo-preview" id="photoPreview">
+      <img id="photoPreviewImg" src="" alt="照片预览">
+      <button class="remove-photo" id="removePhoto">✕</button>
+    </div>
+    <div class="mood-picker" id="moodPicker">
+      <span class="mood" data-mood="😊">😊</span>
+      <span class="mood" data-mood="🥰">🥰</span>
+      <span class="mood" data-mood="😂">😂</span>
+      <span class="mood" data-mood="😢">😢</span>
+      <span class="mood" data-mood="😤">😤</span>
+      <span class="mood" data-mood="🤩">🤩</span>
+      <span class="mood" data-mood="🫠">🫠</span>
+      <span class="mood" data-mood="💕">💕</span>
+    </div>
+    <textarea id="editorText" placeholder="写点什么..." rows="3"></textarea>
+    <input type="file" id="photoInput" accept="image/*" style="display:none">
+    <div class="actions">
+      <button class="btn-photo" id="btnPhoto" title="添加照片">📷</button>
+      <button class="btn-submit her" id="btnSubmit">记录这一刻</button>
+      <button class="btn-close" id="btnCloseEditor">✕</button>
+    </div>
+  </div>
+</div>
+
+<!-- Gallery Modal -->
+<div class="gallery-overlay" id="galleryOverlay">
+  <div class="gallery">
+    <h2>📷 我们的相册</h2>
+    <p class="gallery-count" id="galleryCount"></p>
+    <div class="masonry" id="masonryGrid"></div>
+    <div class="gallery-empty" id="galleryEmpty" style="display:none">
+      <p>还没有照片<br>去记录第一个瞬间吧</p>
+    </div>
+    <button class="btn-close-gallery" id="btnCloseGallery">关 闭</button>
+  </div>
+</div>
+
+<script>
+// ── Supabase Init ──
+const SUPABASE_URL = 'https://ocmatbupethwhirxzuff.supabase.co';
+const SUPABASE_KEY = 'sb_publishable_cg8Twe_mC8BOvjM9QRtx1Q_2CoDM1Nb';
+var db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+// ── State ──
+let entries = [];
+let currentAuthor = 'her';
+let selectedMood = '😊';
+let photoFile = null;
+let photoData = null;
+
+// ── Load / Save ──
+async function loadEntries() {
+  const { data, error } = await db
+    .from('diary_entries')
+    .select('*')
+    .order('created_at', { ascending: false });
+  if (error) { console.error(error); entries = []; return; }
+  entries = data.map(e => ({
+    id: e.id,
+    author: e.author,
+    mood: e.mood,
+    text: e.text,
+    photo: e.photo_url,
+    time: new Date(e.created_at).getTime(),
+    seen: e.seen
+  }));
+}
+async function saveEntry(entry) {
+  const { error } = await db.from('diary_entries').insert(entry);
+  if (error) console.error(error);
+}
+
+// ── Render Timeline ──
+async function renderTimeline() {
+  await loadEntries();
+  // Auto-mark unseen
+  for (const e of entries) {
+    if (e.author !== currentAuthor && !e.seen) {
+      await db.from('diary_entries').update({ seen: true }).eq('id', e.id);
+      e.seen = true;
+    }
+  }
+  const timeline = document.getElementById('timeline');
+  if (entries.length === 0) {
+    timeline.innerHTML = `<div class="timeline-empty"><span class="empty-icon">📖</span>故事还没开始<br>写下第一条记录吧</div>`;
+    return;
+  }
+  timeline.innerHTML = entries.map(entry => {
+    const cls = entry.author === 'her' ? 'her' : 'him';
+    const authorLabel = entry.author === 'her' ? '她说' : '他说';
+    const photoHtml = entry.photo
+      ? `<div class="card-photo"><img src="${entry.photo}" alt="照片" loading="lazy"></div>`
+      : '';
+    const seenHtml = entry.author === currentAuthor
+      ? `<span class="seen">✓ 已记录</span>`
+      : `<span class="seen">TA 已看 ♥</span>`;
+    return `<div class="card ${cls}">
+        <div class="card-dot"></div>
+        <div class="card-author-tag">${authorLabel}</div>
+        <div class="card-inner">${photoHtml}
+          <div class="card-body"><span class="mood-display">${entry.mood}</span>
+            <p class="text">${escapeHtml(entry.text)}</p>
+            <div class="card-footer"><span>${formatTime(entry.time)}</span>${seenHtml}</div>
+          </div>
+        </div>
+        <button class="card-delete" onclick="deleteEntry('${entry.id}')" title="删除">🗑</button>
+      </div>`;
+  }).join('');
+}
+
+function renderGallery() {
+  const grid = document.getElementById('masonryGrid');
+  const empty = document.getElementById('galleryEmpty');
+  const count = document.getElementById('galleryCount');
+  const photos = entries.filter(e => e.photo);
+  if (photos.length === 0) {
+    grid.innerHTML = '';
+    empty.style.display = 'block';
+    count.textContent = '';
+    return;
+  }
+  empty.style.display = 'none';
+  count.textContent = `共 ${photos.length} 张照片`;
+  const rotations = [-2, 1.5, -1, 2.2, -1.8, 0.8, -2.5, 1];
+  grid.innerHTML = photos.map((e, i) => `
+    <div class="masonry-item" style="transform: rotate(${rotations[i % rotations.length]}deg);">
+      <img src="${e.photo}" alt="" loading="lazy">
+    </div>`).join('');
+}
+
+function escapeHtml(str) {
+  const div = document.createElement('div');
+  div.textContent = str;
+  return div.innerHTML;
+}
+
+function formatTime(ts) {
+  const d = new Date(ts);
+  const now = new Date();
+  const diff = now - d;
+  if (diff < 60000) return '刚刚';
+  if (diff < 3600000) return Math.floor(diff / 60000) + '分钟前';
+  if (diff < 86400000) return Math.floor(diff / 3600000) + '小时前';
+  const y = d.getFullYear();
+  const m = String(d.getMonth() + 1).padStart(2, '0');
+  const day = String(d.getDate()).padStart(2, '0');
+  if (y === now.getFullYear()) return m + '月' + day + '日';
+  return y + '年' + m + '月' + day + '日';
+}
+
+// ── Author Switch ──
+document.querySelectorAll('.avatar-pair .avatar').forEach(av => {
+  av.addEventListener('click', function() {
+    document.querySelectorAll('.avatar-pair .avatar').forEach(a => a.classList.remove('active'));
+    this.classList.add('active');
+    currentAuthor = this.dataset.author;
+    const badge = document.getElementById('authorBadge');
+    badge.textContent = currentAuthor === 'her' ? '她说' : '他说';
+    badge.className = 'author-badge ' + currentAuthor;
+    const btn = document.getElementById('btnSubmit');
+    btn.className = 'btn-submit ' + currentAuthor;
+    renderTimeline();
+  });
+});
+
+// ── Editor Open / Close ──
+document.getElementById('inputBar').addEventListener('click', openEditor);
+document.getElementById('editorOverlay').addEventListener('click', function(e) {
+  if (e.target === this) closeEditor();
+});
+document.getElementById('btnCloseEditor').addEventListener('click', closeEditor);
+
+function openEditor() {
+  document.getElementById('editorOverlay').classList.add('open');
+  document.getElementById('editorText').focus();
+  document.getElementById('btnSubmit').className = 'btn-submit ' + currentAuthor;
+  selectedMood = '😊';
+  document.querySelectorAll('#moodPicker .mood').forEach(m => m.classList.remove('selected'));
+  document.querySelector('#moodPicker .mood[data-mood="😊"]').classList.add('selected');
+  photoFile = null; photoData = null;
+  document.getElementById('photoPreview').style.display = 'none';
+  document.getElementById('editorText').value = '';
+}
+
+function closeEditor() {
+  document.getElementById('editorOverlay').classList.remove('open');
+}
+
+// ── Mood Picker ──
+document.getElementById('moodPicker').addEventListener('click', function(e) {
+  if (e.target.classList.contains('mood')) {
+    document.querySelectorAll('#moodPicker .mood').forEach(m => m.classList.remove('selected'));
+    e.target.classList.add('selected');
+    selectedMood = e.target.dataset.mood;
+  }
+});
+
+// ── Photo ──
+document.getElementById('btnPhoto').addEventListener('click', () => document.getElementById('photoInput').click());
+document.getElementById('photoInput').addEventListener('change', function() {
+  const file = this.files[0];
+  if (!file) return;
+  photoFile = file;
+  const reader = new FileReader();
+  reader.onload = function(e) {
+    photoData = e.target.result;
+    document.getElementById('photoPreviewImg').src = photoData;
+    document.getElementById('photoPreview').style.display = 'block';
+  };
+  reader.readAsDataURL(file);
+});
+document.getElementById('removePhoto').addEventListener('click', function() {
+  photoFile = null; photoData = null;
+  document.getElementById('photoPreview').style.display = 'none';
+  document.getElementById('photoInput').value = '';
+});
+
+// ── Submit ──
+document.getElementById('btnSubmit').addEventListener('click', async function() {
+  const text = document.getElementById('editorText').value.trim();
+  if (!text && !photoFile) { showToast('至少写一句话或拍张照吧 ✨'); return; }
+  let photoUrl = null;
+  if (photoFile) {
+    const ext = photoFile.name.split('.').pop();
+    const path = Date.now() + '.' + ext;
+    const { data, error } = await db.storage.from('diary-photos').upload(path, photoFile);
+    if (error) { showToast('照片上传失败: ' + error.message); return; }
+    const { data: urlData } = db.storage.from('diary-photos').getPublicUrl(path);
+    photoUrl = urlData.publicUrl;
+  }
+  await saveEntry({
+    author: currentAuthor, mood: selectedMood, text: text || '',
+    photo_url: photoUrl, seen: false
+  });
+  closeEditor();
+  renderTimeline();
+  showToast('记录下来了 💌');
+});
+
+// ── Delete ──
+async function deleteEntry(id) {
+  if (!confirm('确定删除这条记录吗？')) return;
+  const entry = entries.find(e => e.id === id);
+  if (entry && entry.photo) {
+    const urlParts = entry.photo.split('/');
+    const path = urlParts[urlParts.length - 1];
+    await db.storage.from('diary-photos').remove([path]);
+  }
+  await db.from('diary_entries').delete().eq('id', id);
+  renderTimeline();
+  showToast('已删除');
+}
+
+// ── Gallery ──
+document.getElementById('galleryLink').addEventListener('click', function() {
+  renderGallery();
+  document.getElementById('galleryOverlay').classList.add('open');
+});
+document.getElementById('btnCloseGallery').addEventListener('click', function() {
+  document.getElementById('galleryOverlay').classList.remove('open');
+});
+document.getElementById('galleryOverlay').addEventListener('click', function(e) {
+  if (e.target === this) document.getElementById('galleryOverlay').classList.remove('open');
+});
+
+// ── Keyboard ──
+document.addEventListener('keydown', function(e) {
+  if (e.key === 'Escape') {
+    if (document.getElementById('galleryOverlay').classList.contains('open')) {
+      document.getElementById('galleryOverlay').classList.remove('open');
+    } else if (document.getElementById('editorOverlay').classList.contains('open')) {
+      closeEditor();
+    }
+  }
+  if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') {
+    if (document.getElementById('editorOverlay').classList.contains('open')) {
+      document.getElementById('btnSubmit').click();
+    }
+  }
+});
+
+// ── Toast ──
+function showToast(msg) {
+  const existing = document.querySelector('.toast');
+  if (existing) existing.remove();
+  const t = document.createElement('div');
+  t.className = 'toast';
+  t.textContent = msg;
+  document.body.appendChild(t);
+  setTimeout(() => t.remove(), 2200);
+}
+
+// ── Seed Commemorative Entry ──
+async function seedFirstVisit() {
+  const seeded = localStorage.getItem('our_story_seeded_v2');
+  if (seeded) return;
+  localStorage.setItem('our_story_seeded_v2', '1');
+  await saveEntry({ author: 'her', mood: '💕', text: '今天 Claude 帮我做了一个属于我们的页面。从 griller 一点点盘问我想要什么，到装技能、选设计、写代码——最后打开这页的时候，真的被暖到了。这是我们的故事第一条记录。', photo_url: null, seen: false });
+  await saveEntry({ author: 'him', mood: '🤩', text: '页面搭好了！温暖治愈的底色加上胶片噪点，时间线里粉色是妳、蓝色是我。以后每一天的小事都可以记在这里，不怕忘记。', photo_url: null, seen: false });
+}
+
+// ── Init ──
+(async function() {
+  await seedFirstVisit();
+  await renderTimeline();
+})();
+</script>
+</body>
+</html>
